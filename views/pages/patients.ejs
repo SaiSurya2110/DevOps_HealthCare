@@ -1,0 +1,113 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+<div class="page-wrapper">
+  <%- include('../partials/flash') %>
+
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Patients</h1>
+      <p class="page-subtitle">Priority-based patient management — DPHHP model</p>
+    </div>
+    <div class="page-header-actions">
+      <form action="/patients/seed" method="POST" style="display:inline">
+        <button type="submit" class="btn-secondary" onclick="return confirm('Seed 20 sample patients?')">⚡ Seed Sample Data</button>
+      </form>
+      <a href="/patients/new" class="btn-primary">+ Add Patient</a>
+    </div>
+  </div>
+
+  <!-- Stats bar -->
+  <div class="stats-bar">
+    <div class="stat-pill"><span class="stat-dot dot-blue"></span>Total: <strong><%= stats.total %></strong></div>
+    <div class="stat-pill"><span class="stat-dot dot-red"></span>Urgent (Type-1): <strong><%= stats.urgent %></strong></div>
+    <div class="stat-pill"><span class="stat-dot dot-yellow"></span>Postponed: <strong><%= stats.postponed %></strong></div>
+    <div class="stat-pill"><span class="stat-dot dot-green"></span>Waiting: <strong><%= stats.waiting %></strong></div>
+  </div>
+
+  <!-- Filters -->
+  <form method="GET" action="/patients" class="filter-bar">
+    <select name="type" class="filter-select" onchange="this.form.submit()">
+      <option value="">All Types</option>
+      <option value="Type-1" <%= query.type === 'Type-1' ? 'selected' : '' %>>Type-1 (Urgent)</option>
+      <option value="Type-2" <%= query.type === 'Type-2' ? 'selected' : '' %>>Type-2 (Regular)</option>
+    </select>
+    <select name="status" class="filter-select" onchange="this.form.submit()">
+      <option value="">All Statuses</option>
+      <option value="Waiting" <%= query.status === 'Waiting' ? 'selected' : '' %>>Waiting</option>
+      <option value="Urgent" <%= query.status === 'Urgent' ? 'selected' : '' %>>Urgent</option>
+      <option value="Scheduled" <%= query.status === 'Scheduled' ? 'selected' : '' %>>Scheduled</option>
+      <option value="Postponed" <%= query.status === 'Postponed' ? 'selected' : '' %>>Postponed</option>
+      <option value="Visited" <%= query.status === 'Visited' ? 'selected' : '' %>>Visited</option>
+    </select>
+    <select name="sort" class="filter-select" onchange="this.form.submit()">
+      <option value="">Sort: Priority Score</option>
+      <option value="dynamic" <%= query.sort === 'dynamic' ? 'selected' : '' %>>Sort: Dynamic Priority</option>
+      <option value="date" <%= query.sort === 'date' ? 'selected' : '' %>>Sort: Date Added</option>
+    </select>
+    <a href="/patients" class="btn-xs">Clear</a>
+  </form>
+
+  <% if (patients.length === 0) { %>
+    <div class="empty-card">
+      <div class="empty-icon">👥</div>
+      <h3>No patients found</h3>
+      <p>Add your first patient or seed sample data to get started.</p>
+      <a href="/patients/new" class="btn-primary">+ Add Patient</a>
+    </div>
+  <% } else { %>
+    <div class="card">
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Type</th>
+              <th>Priority</th>
+              <th>Condition</th>
+              <th>Status</th>
+              <th>Service Time</th>
+              <th>Elapsed Days</th>
+              <th>Dyn. Priority</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% patients.forEach(p => { %>
+              <tr class="<%= p.patientType === 'Type-1' ? 'row-urgent' : '' %>">
+                <td class="mono"><%= p.patientId %></td>
+                <td><strong><%= p.name %></strong></td>
+                <td>
+                  <span class="patient-type-badge <%= p.patientType === 'Type-1' ? 'type1' : 'type2' %>">
+                    <%= p.patientType %>
+                  </span>
+                </td>
+                <td>
+                  <div class="priority-bar-wrap">
+                    <div class="priority-bar" style="width:<%= p.priorityScore * 20 %>%"></div>
+                    <span class="priority-num"><%= p.priorityScore %>/5</span>
+                  </div>
+                </td>
+                <td><span class="condition-tag condition-<%= p.condition.toLowerCase() %>"><%= p.condition %></span></td>
+                <td><span class="status-badge status-<%= p.status.toLowerCase() %>"><%= p.status %></span></td>
+                <td><%= p.serviceTime %> min</td>
+                <td><%= p.elapsedDays %> days</td>
+                <td class="mono"><%= p.dynamicPriority.toFixed(1) %></td>
+                <td>
+                  <div class="action-btns">
+                    <a href="/patients/<%= p._id %>" class="btn-xs">View</a>
+                    <a href="/patients/<%= p._id %>/edit" class="btn-xs btn-edit">Edit</a>
+                    <form action="/patients/<%= p._id %>?_method=DELETE" method="POST" style="display:inline">
+                      <button type="submit" class="btn-xs btn-danger" onclick="return confirm('Delete this patient?')">Del</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  <% } %>
+</div>
+<%- include('../partials/footer') %>

@@ -1,0 +1,114 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+<div class="page-wrapper">
+  <%- include('../partials/flash') %>
+
+  <div class="page-header">
+    <div>
+      <h1 class="page-title"><%= patient.name %></h1>
+      <p class="page-subtitle">Patient ID: <span class="mono"><%= patient.patientId %></span></p>
+    </div>
+    <div class="page-header-actions">
+      <a href="/patients/<%= patient._id %>/edit" class="btn-secondary">Edit Patient</a>
+      <% if (patient.patientType === 'Type-2') { %>
+        <form action="/patients/<%= patient._id %>/urgent" method="POST" style="display:inline">
+          <button type="submit" class="btn-danger" onclick="return confirm('Mark as urgent (Type-1)?')">🚨 Mark Urgent</button>
+        </form>
+      <% } %>
+      <a href="/patients" class="btn-xs">← Back</a>
+    </div>
+  </div>
+
+  <div class="detail-grid">
+    <!-- Patient Info Card -->
+    <div class="card detail-main">
+      <div class="detail-header">
+        <div class="detail-avatar">
+          <%= patient.name.charAt(0) %>
+        </div>
+        <div>
+          <h2><%= patient.name %></h2>
+          <div class="detail-badges">
+            <span class="patient-type-badge <%= patient.patientType === 'Type-1' ? 'type1' : 'type2' %>"><%= patient.patientType %></span>
+            <span class="status-badge status-<%= patient.status.toLowerCase() %>"><%= patient.status %></span>
+            <span class="condition-tag condition-<%= patient.condition.toLowerCase() %>"><%= patient.condition %></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-fields">
+        <div class="detail-field">
+          <span class="detail-label">Address</span>
+          <span class="detail-value"><%= patient.address %></span>
+        </div>
+        <div class="detail-field">
+          <span class="detail-label">Coordinates</span>
+          <span class="detail-value mono"><%= patient.location.lat.toFixed(4) %>, <%= patient.location.lng.toFixed(4) %></span>
+        </div>
+        <div class="detail-field">
+          <span class="detail-label">Time Window</span>
+          <span class="detail-value"><%= patient.timeWindow.start %> – <%= patient.timeWindow.end %></span>
+        </div>
+        <div class="detail-field">
+          <span class="detail-label">Service Time</span>
+          <span class="detail-value"><%= patient.serviceTime %> minutes</span>
+        </div>
+        <div class="detail-field">
+          <span class="detail-label">Registered</span>
+          <span class="detail-value"><%= new Date(patient.createdAt).toLocaleDateString('en-GB', {year:'numeric',month:'long',day:'numeric'}) %></span>
+        </div>
+        <% if (patient.notes) { %>
+          <div class="detail-field detail-field-full">
+            <span class="detail-label">Notes</span>
+            <span class="detail-value"><%= patient.notes %></span>
+          </div>
+        <% } %>
+      </div>
+    </div>
+
+    <!-- Priority Panel (paper formulas) -->
+    <div class="card detail-side">
+      <h3 class="card-title">📊 Priority Analysis</h3>
+      <div class="priority-display">
+        <div class="priority-big"><%= patient.priorityScore %><span>/5</span></div>
+        <div class="priority-label">Base Priority Score</div>
+        <div class="priority-bar-full">
+          <div class="priority-bar-fill" style="width:<%= patient.priorityScore * 20 %>%"></div>
+        </div>
+      </div>
+
+      <div class="paper-formula-box">
+        <div class="formula-title">Paper Formula (Cinar et al.)</div>
+        <div class="formula-code">Priority = WH + C × ED × WCr</div>
+        <div class="formula-vars">
+          <span>WH = 8 hrs</span>
+          <span>ED = <%= patient.elapsedDays %> days</span>
+          <span>C = 1</span>
+        </div>
+        <div class="formula-result">Dynamic Priority = <strong><%= patient.dynamicPriority.toFixed(1) %></strong></div>
+      </div>
+
+      <div class="detail-meta-list">
+        <div class="meta-row">
+          <span>Elapsed Days</span>
+          <strong><%= patient.elapsedDays %></strong>
+        </div>
+        <div class="meta-row">
+          <span>Postponed Count</span>
+          <strong><%= patient.postponedCount %></strong>
+        </div>
+        <div class="meta-row">
+          <span>Visit Type</span>
+          <strong><%= patient.patientType === 'Type-1' ? '⚡ Cannot postpone' : '✓ Can reschedule' %></strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-actions mt-4">
+    <form action="/patients/<%= patient._id %>?_method=DELETE" method="POST">
+      <button type="submit" class="btn-danger" onclick="return confirm('Permanently delete this patient?')">Delete Patient</button>
+    </form>
+  </div>
+</div>
+<%- include('../partials/footer') %>

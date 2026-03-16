@@ -1,0 +1,16 @@
+<nav class="navbar">
+  <a href="/dashboard" class="nav-brand">
+    <span class="nav-brand-icon">⊕</span>
+    <span>HHC<strong>System</strong></span>
+  </a>
+  <div class="nav-links">
+    <a href="/dashboard" class="nav-link <%= locals.title && locals.title.includes('Dashboard') ? 'active' : '' %>">Dashboard</a>
+    <a href="/patients" class="nav-link <%= locals.title && locals.title.includes('Patient') ? 'active' : '' %>">Patients</a>
+    <a href="/simulation" class="nav-link <%= locals.title && locals.title.includes('Simulation') ? 'active' : '' %>">Simulation</a>
+  </div>
+  <div class="nav-user">
+    <span class="nav-user-name"><%= user ? user.name : '' %></span>
+    <span class="nav-role-badge"><%= user ? user.role : '' %></span>
+    <a href="/logout" class="btn-logout">Logout</a>
+  </div>
+</nav>

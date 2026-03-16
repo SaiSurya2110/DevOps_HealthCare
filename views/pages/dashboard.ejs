@@ -1,0 +1,207 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+<div class="page-wrapper">
+  <%- include('../partials/flash') %>
+
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Dashboard</h1>
+      <p class="page-subtitle">Home Health-Care Operations Overview</p>
+    </div>
+    <div class="page-header-actions">
+      <a href="/patients/new" class="btn-primary">+ Add Patient</a>
+      <a href="/simulation/new" class="btn-secondary">▶ Run Simulation</a>
+    </div>
+  </div>
+
+  <!-- KPI Cards -->
+  <div class="kpi-grid">
+    <div class="kpi-card kpi-total">
+      <div class="kpi-icon">👥</div>
+      <div class="kpi-body">
+        <div class="kpi-value"><%= stats.totalPatients %></div>
+        <div class="kpi-label">Total Patients</div>
+      </div>
+      <div class="kpi-trend">Registered</div>
+    </div>
+    <div class="kpi-card kpi-urgent">
+      <div class="kpi-icon">🚨</div>
+      <div class="kpi-body">
+        <div class="kpi-value"><%= stats.urgentPatients %></div>
+        <div class="kpi-label">Urgent (Type-1)</div>
+      </div>
+      <div class="kpi-trend">Require same-day visit</div>
+    </div>
+    <div class="kpi-card kpi-postponed">
+      <div class="kpi-icon">⏳</div>
+      <div class="kpi-body">
+        <div class="kpi-value"><%= stats.postponedPatients %></div>
+        <div class="kpi-label">Postponed</div>
+      </div>
+      <div class="kpi-trend">Rescheduled visits</div>
+    </div>
+    <div class="kpi-card kpi-runs">
+      <div class="kpi-icon">📊</div>
+      <div class="kpi-body">
+        <div class="kpi-value"><%= recentRuns.length %></div>
+        <div class="kpi-label">Simulation Runs</div>
+      </div>
+      <div class="kpi-trend">Recent analyses</div>
+    </div>
+  </div>
+
+  <div class="dashboard-grid">
+    <!-- Priority Distribution Chart -->
+    <div class="card chart-card">
+      <div class="card-header">
+        <h3 class="card-title">Patient Priority Distribution</h3>
+        <span class="card-badge">Score 1–5</span>
+      </div>
+      <div class="chart-container">
+        <canvas id="priorityChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Status Distribution Chart -->
+    <div class="card chart-card">
+      <div class="card-header">
+        <h3 class="card-title">Patient Status Breakdown</h3>
+        <span class="card-badge">Current</span>
+      </div>
+      <div class="chart-container">
+        <canvas id="statusChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Condition Distribution -->
+    <div class="card chart-card">
+      <div class="card-header">
+        <h3 class="card-title">Health Conditions</h3>
+        <span class="card-badge">Clinical</span>
+      </div>
+      <div class="chart-container">
+        <canvas id="conditionChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Top Urgent Patients -->
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">🚨 Top Urgent Patients</h3>
+        <a href="/patients?type=Type-1" class="card-link">View all →</a>
+      </div>
+      <% if (topUrgentPatients.length === 0) { %>
+        <div class="empty-state">No urgent patients. <a href="/patients/seed" onclick="return confirm('Seed 20 sample patients?')">Seed sample data</a></div>
+      <% } else { %>
+        <div class="patient-list">
+          <% topUrgentPatients.forEach(p => { %>
+            <div class="patient-row">
+              <div class="patient-row-info">
+                <span class="patient-type-badge type1">Type-1</span>
+                <span class="patient-name"><%= p.name %></span>
+              </div>
+              <div class="patient-row-meta">
+                <span class="priority-pill priority-<%= p.priorityScore %>">P<%= p.priorityScore %></span>
+                <span class="condition-tag"><%= p.condition %></span>
+                <a href="/patients/<%= p._id %>" class="btn-xs">View</a>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      <% } %>
+    </div>
+  </div>
+
+  <!-- Recent Simulation Runs -->
+  <div class="card mt-4">
+    <div class="card-header">
+      <h3 class="card-title">Recent Simulation Runs</h3>
+      <a href="/simulation" class="card-link">All runs →</a>
+    </div>
+    <% if (recentRuns.length === 0) { %>
+      <div class="empty-state">No simulation runs yet. <a href="/simulation/new">Run your first simulation →</a></div>
+    <% } else { %>
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Approach</th>
+              <th>λ (Arrival Rate)</th>
+              <th>Avg Served</th>
+              <th>Avg Postponed</th>
+              <th>Avg Overtime</th>
+              <th>Date</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% recentRuns.forEach(run => { %>
+              <tr>
+                <td><strong><%= run.name %></strong></td>
+                <td><span class="approach-badge approach-<%= run.approach.toLowerCase() %>"><%= run.approach %></span></td>
+                <td><%= run.arrivalRate %> /hr</td>
+                <td><%= run.results.avgServedPatients %></td>
+                <td><%= run.results.avgPostponedPatients %></td>
+                <td><%= run.results.avgOvertimeHours %> hrs</td>
+                <td><%= new Date(run.createdAt).toLocaleDateString() %></td>
+                <td><a href="/simulation/<%= run._id %>" class="btn-xs">View</a></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </div>
+
+  <!-- Paper Reference -->
+  <div class="paper-ref-banner">
+    <div class="paper-ref-icon">📄</div>
+    <div>
+      <strong>Research Basis:</strong> Cinar A., Salman F.S., Araz O.M., Parcaoglu M. — "Managing Home Health-Care Services With Dynamic Arrivals During a Public Health Emergency" — <em>IEEE Transactions on Engineering Management, Vol. 71, 2024</em>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>
+
+<script>
+const priorityData = <%- JSON.stringify(priorityDist) %>;
+const statusData = <%- JSON.stringify(statusDist) %>;
+const conditionData = <%- JSON.stringify(conditionDist) %>;
+
+// Priority Chart
+new Chart(document.getElementById('priorityChart'), {
+  type: 'bar',
+  data: {
+    labels: priorityData.map(d => 'Priority ' + d._id),
+    datasets: [{
+      label: 'Patients',
+      data: priorityData.map(d => d.count),
+      backgroundColor: ['#4ade80','#86efac','#fbbf24','#f97316','#ef4444'],
+      borderRadius: 6
+    }]
+  },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } }, x: { grid: { display: false }, ticks: { color: '#94a3b8' } } } }
+});
+
+// Status Chart
+new Chart(document.getElementById('statusChart'), {
+  type: 'doughnut',
+  data: {
+    labels: statusData.map(d => d._id),
+    datasets: [{ data: statusData.map(d => d.count), backgroundColor: ['#3b82f6','#ef4444','#fbbf24','#4ade80','#8b5cf6'], borderWidth: 0, hoverOffset: 6 }]
+  },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8', padding: 12, font: { size: 11 } } } } }
+});
+
+// Condition Chart
+new Chart(document.getElementById('conditionChart'), {
+  type: 'doughnut',
+  data: {
+    labels: conditionData.map(d => d._id),
+    datasets: [{ data: conditionData.map(d => d.count), backgroundColor: ['#ef4444','#f97316','#fbbf24','#4ade80','#3b82f6'], borderWidth: 0, hoverOffset: 6 }]
+  },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8', padding: 12, font: { size: 11 } } } } }
+});
+</script>

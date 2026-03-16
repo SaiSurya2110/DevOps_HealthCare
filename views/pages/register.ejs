@@ -1,0 +1,55 @@
+<%- include('../partials/head') %>
+<div class="auth-page">
+  <div class="auth-left">
+    <div class="auth-left-content">
+      <div class="auth-logo">⊕ HHC System</div>
+      <h1 class="auth-headline">Join the<br/>HHC<br/>Platform</h1>
+      <p class="auth-sub">Manage patient priorities, track urgent arrivals, and run scheduling simulations based on cutting-edge operations research.</p>
+      <div class="auth-paper-ref">
+        <span class="auth-paper-label">Based on Research</span>
+        <span>Cinar et al. — IEEE TEM 2024</span>
+      </div>
+      <div class="auth-metrics">
+        <div class="auth-metric"><span class="auth-metric-val">MIP</span><span>Optimization</span></div>
+        <div class="auth-metric"><span class="auth-metric-val">FIH</span><span>Fast Heuristic</span></div>
+        <div class="auth-metric"><span class="auth-metric-val">BIH</span><span>Best Insertion</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="auth-right">
+    <div class="auth-card">
+      <h2 class="auth-title">Create Account</h2>
+      <p class="auth-desc">Start managing home health-care services</p>
+      <%- include('../partials/flash') %>
+      <form action="/register" method="POST" class="auth-form">
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input type="text" name="name" class="form-input" placeholder="Dr. Ahmet Cinar" required/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input type="email" name="email" class="form-input" placeholder="you@hospital.com" required/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Role</label>
+          <select name="role" class="form-input form-select">
+            <option value="planner">Planner</option>
+            <option value="nurse">Nurse</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" name="password" class="form-input" placeholder="Min. 6 characters" required/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Confirm Password</label>
+          <input type="password" name="confirmPassword" class="form-input" placeholder="••••••••" required/>
+        </div>
+        <button type="submit" class="btn-primary btn-full">Create Account →</button>
+      </form>
+      <p class="auth-switch">Already have an account? <a href="/login">Sign in</a></p>
+    </div>
+  </div>
+</div>
+</body></html>

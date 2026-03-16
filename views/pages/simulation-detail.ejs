@@ -1,0 +1,244 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+<div class="page-wrapper">
+  <%- include('../partials/flash') %>
+
+  <div class="page-header">
+    <div>
+      <h1 class="page-title"><%= run.name %></h1>
+      <p class="page-subtitle">
+        <span class="approach-badge approach-<%= run.approach.toLowerCase() %>"><%= run.approach %></span>
+        &nbsp; λ = <%= run.arrivalRate %>/hr &nbsp;|&nbsp; C = <%= run.overtimePenaltyCoeff %> &nbsp;|&nbsp; T = <%= run.planningHorizonDays %> days &nbsp;|&nbsp; N = <%= run.replications %> replications
+      </p>
+    </div>
+    <div class="page-header-actions">
+      <a href="/simulation/new" class="btn-secondary">▶ New Run</a>
+      <a href="/simulation" class="btn-xs">← Back</a>
+    </div>
+  </div>
+
+  <!-- Summary KPI Cards -->
+  <div class="kpi-grid">
+    <div class="kpi-card kpi-total">
+      <div class="kpi-icon">👥</div>
+      <div class="kpi-body">
+        <div class="kpi-value"><%= run.results.avgServedPatients %></div>
+        <div class="kpi-label">Avg. Served/Day</div>
+      </div>
+    </div>
+    <div class="kpi-card kpi-postponed">
+      <div class="kpi-icon">⏳</div>
+      <div class="kpi-body">
+        <div class="kpi-value"><%= run.results.avgPostponedPatients %></div>
+        <div class="kpi-label">Avg. Postponed/Day</div>
+      </div>
+    </div>
+    <div class="kpi-card kpi-urgent">
+      <div class="kpi-icon">⏱</div>
+      <div class="kpi-body">
+        <div class="kpi-value"><%= run.results.avgOvertimeHours %> hrs</div>
+        <div class="kpi-label">Avg. Overtime/Day</div>
+      </div>
+    </div>
+    <div class="kpi-card kpi-runs">
+      <div class="kpi-icon">🕐</div>
+      <div class="kpi-body">
+        <div class="kpi-value"><%= run.results.avgWaitingTimeHours %> hrs</div>
+        <div class="kpi-label">Avg. Wait (Type-1)</div>
+      </div>
+    </div>
+    <div class="kpi-card kpi-total">
+      <div class="kpi-icon">🚨</div>
+      <div class="kpi-body">
+        <div class="kpi-value"><%= run.results.totalEmergentArrivals %></div>
+        <div class="kpi-label">Total Emergent (Week)</div>
+      </div>
+    </div>
+    <div class="kpi-card kpi-runs">
+      <div class="kpi-icon">🏆</div>
+      <div class="kpi-body">
+        <div class="kpi-value"><%= run.results.totalPrizeScore %></div>
+        <div class="kpi-label">Total Prize Score</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts Row 1 -->
+  <div class="chart-grid-2">
+    <div class="card chart-card-lg">
+      <div class="card-header">
+        <h3 class="card-title">Served vs Postponed Patients (Daily)</h3>
+        <span class="card-badge">Fig. 3a, 3b — Paper</span>
+      </div>
+      <div class="chart-container-lg">
+        <canvas id="servedChart"></canvas>
+      </div>
+    </div>
+    <div class="card chart-card-lg">
+      <div class="card-header">
+        <h3 class="card-title">Overtime Hours per Day</h3>
+        <span class="card-badge">Fig. 3c — Paper</span>
+      </div>
+      <div class="chart-container-lg">
+        <canvas id="overtimeChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts Row 2 -->
+  <div class="chart-grid-2">
+    <div class="card chart-card-lg">
+      <div class="card-header">
+        <h3 class="card-title">Avg. Waiting Time — Type-1 Patients (hrs)</h3>
+        <span class="card-badge">Fig. 3d — Paper</span>
+      </div>
+      <div class="chart-container-lg">
+        <canvas id="waitChart"></canvas>
+      </div>
+    </div>
+    <div class="card chart-card-lg">
+      <div class="card-header">
+        <h3 class="card-title">Emergent Arrivals per Day</h3>
+        <span class="card-badge">Fig. 2 — Paper</span>
+      </div>
+      <div class="chart-container-lg">
+        <canvas id="emergentChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Prize Score chart -->
+  <div class="card chart-card-wide">
+    <div class="card-header">
+      <h3 class="card-title">Total Priority Prize Score per Day</h3>
+      <span class="card-badge">Objective 1 — Maximize Total Prize</span>
+    </div>
+    <div class="chart-container-lg">
+      <canvas id="prizeChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Daily Table -->
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">Daily Results Table</h3>
+      <span class="card-badge">Table II style — Paper</span>
+    </div>
+    <div class="table-wrapper">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Day</th>
+            <th>Emergent Arrivals</th>
+            <th>Served Patients</th>
+            <th>Postponed Patients</th>
+            <th>Overtime (hrs)</th>
+            <th>Avg Wait Time (hrs)</th>
+            <th>Prize Score</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% run.dailyResults.forEach(d => { %>
+            <tr>
+              <td><strong>Day <%= d.day %></strong></td>
+              <td><span class="badge-num"><%= d.emergentArrivals %></span></td>
+              <td><span class="badge-green"><%= d.servedPatients %></span></td>
+              <td><span class="<%= d.postponedPatients > 3 ? 'badge-red' : 'badge-yellow' %>"><%= d.postponedPatients %></span></td>
+              <td><%= d.overtimeHours %></td>
+              <td><%= d.avgWaitingTime %></td>
+              <td><strong><%= d.totalPrizeScore %></strong></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Config info -->
+  <div class="paper-ref-banner mt-4">
+    <div>
+      <strong>Run Config:</strong>
+      Approach: <strong><%= run.approach %></strong> &nbsp;|&nbsp;
+      λ = <strong><%= run.arrivalRate %></strong> persons/hr &nbsp;|&nbsp;
+      Overtime C = <strong><%= run.overtimePenaltyCoeff %></strong> &nbsp;|&nbsp;
+      Patients = <strong><%= run.totalPatients %></strong> &nbsp;|&nbsp;
+      Replications = <strong><%= run.replications %></strong> &nbsp;|&nbsp;
+      Run on: <strong><%= new Date(run.createdAt).toLocaleString() %></strong>
+    </div>
+  </div>
+
+  <div class="form-actions mt-4">
+    <form action="/simulation/<%= run._id %>?_method=DELETE" method="POST">
+      <button type="submit" class="btn-danger" onclick="return confirm('Delete this simulation run?')">Delete Run</button>
+    </form>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>
+
+<script>
+const days = <%- JSON.stringify(run.dailyResults.map(d => 'Day ' + d.day)) %>;
+const served = <%- JSON.stringify(run.dailyResults.map(d => d.servedPatients)) %>;
+const postponed = <%- JSON.stringify(run.dailyResults.map(d => d.postponedPatients)) %>;
+const overtime = <%- JSON.stringify(run.dailyResults.map(d => d.overtimeHours)) %>;
+const waiting = <%- JSON.stringify(run.dailyResults.map(d => d.avgWaitingTime)) %>;
+const emergent = <%- JSON.stringify(run.dailyResults.map(d => d.emergentArrivals)) %>;
+const prize = <%- JSON.stringify(run.dailyResults.map(d => d.totalPrizeScore)) %>;
+
+const chartDefaults = {
+  responsive: true, maintainAspectRatio: false,
+  plugins: { legend: { labels: { color: '#94a3b8', font: { size: 12 } } } },
+  scales: {
+    x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } },
+    y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } }
+  }
+};
+
+new Chart(document.getElementById('servedChart'), {
+  type: 'bar',
+  data: { labels: days, datasets: [
+    { label: 'Served', data: served, backgroundColor: '#4ade80', borderRadius: 4 },
+    { label: 'Postponed', data: postponed, backgroundColor: '#f97316', borderRadius: 4 }
+  ]},
+  options: { ...chartDefaults, scales: { ...chartDefaults.scales, x: { ...chartDefaults.scales.x, stacked: false }, y: { ...chartDefaults.scales.y, stacked: false } } }
+});
+
+new Chart(document.getElementById('overtimeChart'), {
+  type: 'line',
+  data: { labels: days, datasets: [{
+    label: 'Overtime (hrs)', data: overtime,
+    borderColor: '#ef4444', backgroundColor: 'rgba(239,68,68,0.15)',
+    fill: true, tension: 0.4, pointRadius: 5, pointBackgroundColor: '#ef4444'
+  }]},
+  options: chartDefaults
+});
+
+new Chart(document.getElementById('waitChart'), {
+  type: 'line',
+  data: { labels: days, datasets: [{
+    label: 'Avg Wait (hrs)', data: waiting,
+    borderColor: '#fbbf24', backgroundColor: 'rgba(251,191,36,0.15)',
+    fill: true, tension: 0.4, pointRadius: 5, pointBackgroundColor: '#fbbf24'
+  }]},
+  options: chartDefaults
+});
+
+new Chart(document.getElementById('emergentChart'), {
+  type: 'bar',
+  data: { labels: days, datasets: [{
+    label: 'Emergent Arrivals', data: emergent,
+    backgroundColor: '#8b5cf6', borderRadius: 4
+  }]},
+  options: chartDefaults
+});
+
+new Chart(document.getElementById('prizeChart'), {
+  type: 'line',
+  data: { labels: days, datasets: [{
+    label: 'Total Prize Score', data: prize,
+    borderColor: '#3b82f6', backgroundColor: 'rgba(59,130,246,0.15)',
+    fill: true, tension: 0.4, pointRadius: 5, pointBackgroundColor: '#3b82f6'
+  }]},
+  options: chartDefaults
+});
+</script>

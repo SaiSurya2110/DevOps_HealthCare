@@ -1,0 +1,90 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+<div class="page-wrapper">
+  <%- include('../partials/flash') %>
+
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Simulation Runs</h1>
+      <p class="page-subtitle">Truncated Poisson arrival process — RA / FIH / BIH approaches</p>
+    </div>
+    <a href="/simulation/new" class="btn-primary">▶ New Simulation</a>
+  </div>
+
+  <!-- Approach Info Cards -->
+  <div class="approach-cards">
+    <div class="approach-card approach-ra">
+      <div class="approach-name">RA</div>
+      <div class="approach-full">MIP-Based Reoptimization</div>
+      <p>Solves MIP model at predetermined times. Maximizes prize, minimizes overtime. Best for systematic tradeoff analysis.</p>
+    </div>
+    <div class="approach-card approach-fih">
+      <div class="approach-name">FIH</div>
+      <div class="approach-full">First Insertion Heuristic</div>
+      <p>Inserts urgent patient immediately after current visit. Minimizes waiting time. Best for critical emergencies.</p>
+    </div>
+    <div class="approach-card approach-bih">
+      <div class="approach-name">BIH</div>
+      <div class="approach-full">Best Insertion Heuristic</div>
+      <p>Inserts emergent patient at lowest additional travel cost position. Balances capacity use vs. postponement.</p>
+    </div>
+  </div>
+
+  <% if (runs.length === 0) { %>
+    <div class="empty-card">
+      <div class="empty-icon">📊</div>
+      <h3>No simulation runs yet</h3>
+      <p>Run your first simulation to analyse performance metrics from the paper.</p>
+      <a href="/simulation/new" class="btn-primary">▶ Run First Simulation</a>
+    </div>
+  <% } else { %>
+    <div class="card">
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Approach</th>
+              <th>λ</th>
+              <th>Overtime C</th>
+              <th>Days</th>
+              <th>Avg Served</th>
+              <th>Avg Postponed</th>
+              <th>Avg Overtime</th>
+              <th>Avg Wait</th>
+              <th>Emergent</th>
+              <th>Date</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% runs.forEach(run => { %>
+              <tr>
+                <td><strong><%= run.name %></strong></td>
+                <td><span class="approach-badge approach-<%= run.approach.toLowerCase() %>"><%= run.approach %></span></td>
+                <td class="mono"><%= run.arrivalRate %>/hr</td>
+                <td class="mono"><%= run.overtimePenaltyCoeff %></td>
+                <td><%= run.planningHorizonDays %>d</td>
+                <td><strong><%= run.results.avgServedPatients %></strong></td>
+                <td class="<%= run.results.avgPostponedPatients > 5 ? 'text-red' : '' %>"><%= run.results.avgPostponedPatients %></td>
+                <td><%= run.results.avgOvertimeHours %> hrs</td>
+                <td><%= run.results.avgWaitingTimeHours %> hrs</td>
+                <td><%= run.results.totalEmergentArrivals %></td>
+                <td><%= new Date(run.createdAt).toLocaleDateString() %></td>
+                <td>
+                  <div class="action-btns">
+                    <a href="/simulation/<%= run._id %>" class="btn-xs">View</a>
+                    <form action="/simulation/<%= run._id %>?_method=DELETE" method="POST" style="display:inline">
+                      <button type="submit" class="btn-xs btn-danger" onclick="return confirm('Delete this run?')">Del</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  <% } %>
+</div>
+<%- include('../partials/footer') %>
